@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypingDesk – Learn Typing Smartly</title>
+<style>
+body{margin:0;font-family:Arial;background:#f4f6f8}
+header{background:#1e88e5;color:#fff;padding:15px;text-align:center}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.1);margin-bottom:20px}
+select,button,textarea,input{padding:10px;font-size:16px;border-radius:5px;margin:5px 0;width:100%}
+button{background:#1e88e5;color:#fff;border:none;cursor:pointer}
+button:hover{background:#1565c0}
+.text-box{background:#e3f2fd;padding:15px;border-radius:6px;font-size:18px}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+footer{background:#1e88e5;color:#fff;text-align:center;padding:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>TypingDesk</h1>
+<p>English & Hindi Typing Practice</p>
+</header><div class="container"><div class="card" id="welcomeCard">
+<h2>Welcome</h2>
+<input id="email" placeholder="Enter Email">
+<select id="level">
+<option>Beginner</option><option>Practitioner</option><option>Professional</option>
+</select>
+<select id="purpose">
+<option>School</option><option>College</option><option>Office</option><option>Time Pass</option>
+</select>
+<button onclick="saveUser()">Continue</button>
+</div><div class="card hidden" id="testCard">
+<select id="language" onchange="loadText()">
+<option value="en">English</option><option value="hi">Hindi</option>
+</select>
+<select id="timerSelect">
+<option value="60">1 Minute</option><option value="120">2 Minutes</option><option value="300">5 Minutes</option><option value="600">10 Minutes</option><option value="1800">30 Minutes (Premium)</option><option value="3600">1 Hour (Premium)</option>
+</select>
+<div class="text-box" id="displayText"></div>
+<textarea id="input"></textarea>
+<div class="stats">
+<div>Time: <span id="time"></span></div>
+<div>WPM: <span id="wpm">0</span></div>
+<div>Accuracy: <span id="accuracy">0</span>%</div>
+</div>
+<button onclick="startTest()">Start</button>
+</div><div class="card" id="premiumCard">
+<h3>Premium – ₹50 / Month</h3>
+<p>✔ All timers ✔ Daily new content ✔ Certificates</p>
+<button onclick="buyPremium()">Subscribe</button>
+</div></div>
+<footer>
+<p>© 2026 TypingDesk.com</p>
+<p>Founders: Manish Kumar & Yash Pandey</p>
+</footer><script>
+const eng=["Practice typing daily to improve speed.","Typing helps in exams and office work.","Consistency builds accuracy."];
+const hin=["नियमित अभ्यास से टाइपिंग तेज होती है।","टाइपिंग से नौकरी में मदद मिलती है।","सही अभ्यास जरूरी है।"];
+let timeLeft,timer;
+
+function saveUser(){
+localStorage.setItem('user',JSON.stringify({email:email.value,level:level.value,purpose:purpose.value}));
+if(!localStorage.getItem('trial')) localStorage.setItem('trial',Date.now());
+welcomeCard.classList.add('hidden');testCard.classList.remove('hidden');loadText();}
+
+function isPremium(){return localStorage.getItem('premium')==='true';}
+
+function loadText(){
+let lang=language.value;
+displayText.innerText=(lang==='en'?eng:hin)[Math.floor(Math.random()*3)];}
+
+function startTest(){
+let t=parseInt(timerSelect.value);
+if(t>600 && !isPremium()){alert('Premium required');return;}
+timeLeft=t;time.innerText=timeLeft;input.value='';input.focus();
+clearInterval(timer);
+timer=setInterval(()=>{timeLeft--;time.innerText=timeLeft;calc();if(timeLeft<=0)clearInterval(timer)},1000);}
+
+function calc(){
+let typed=input.value;
+let words=typed.trim().split(/\s+/).length;
+wpm.innerText=Math.round(words*60/((timerSelect.value-timeLeft)||1));
+let text=displayText.innerText;
+let c=0;for(let i=0;i<typed.length;i++)if(typed[i]===text[i])c++;
+accuracy.innerText=typed.length?Math.round(c/typed.length*100):0;}
+
+function buyPremium(){
+alert('Payment gateway Razorpay will be connected');localStorage.setItem('premium','true');}
+
+if(localStorage.getItem('user')){welcomeCard.classList.add('hidden');testCard.classList.remove('hidden');loadText();}
+</script></body>
+</html>
